@@ -4,7 +4,7 @@ import classes from "./style.module.css"
 import LabeledData from "@/ui/LabeledData"
 import Anchor from "@/ui/Anchor"
 import { Call } from "@/app/api/records/types"
-import CallTable from "./CallTable"
+import CallTable from "./CallTable/CallTable"
 
 type Props = {
   to: `0x${string}`
@@ -12,8 +12,6 @@ type Props = {
   calls: Call[]
   wildcards: { [paramPath: string]: boolean | undefined }
   abi?: AbiFunction[]
-  recordId: string
-  isAuthorized: boolean
 }
 
 const FunctionCalls: React.FC<Props> = ({
@@ -22,8 +20,6 @@ const FunctionCalls: React.FC<Props> = ({
   calls,
   wildcards,
   abi,
-  recordId,
-  isAuthorized,
 }) => {
   const functionAbi = abi?.find(
     (fragment: any) =>
@@ -46,12 +42,9 @@ const FunctionCalls: React.FC<Props> = ({
 
       {functionAbi ? (
         <CallTable
-          recordId={recordId}
-          targetSelector={`${to}:${selector}`}
           calls={calls}
           abi={functionAbi}
           wildcards={wildcards}
-          isAuthorized={isAuthorized}
         />
       ) : (
         <div>ABI not found</div>

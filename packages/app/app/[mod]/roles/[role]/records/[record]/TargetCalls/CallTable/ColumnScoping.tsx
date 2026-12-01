@@ -4,22 +4,14 @@ import classes from "./style.module.css"
 interface Props {
   label: string
   isWildcarded?: boolean
-  disabled?: boolean
-  onChange?: (isWildcarded: boolean) => void
 }
-const ColumnScoping: React.FC<Props> = ({
-  label,
-  isWildcarded,
-  disabled,
-  onChange,
-}) => {
+const ColumnScoping: React.FC<Props> = ({ label, isWildcarded }) => {
   return (
     <div>
       <Switch
         label={<span className={classes.columnScopingLabel}>{label}</span>}
-        disabled={disabled}
+        disabled
         checked={!!isWildcarded}
-        onChange={onChange}
       />
     </div>
   )

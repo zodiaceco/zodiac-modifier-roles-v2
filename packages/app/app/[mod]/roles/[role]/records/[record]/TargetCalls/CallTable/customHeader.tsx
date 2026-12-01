@@ -5,7 +5,6 @@ import ColumnScoping from "./ColumnScoping"
 export type CustomHeaderParams = IHeaderParams & {
   isWildcarded: boolean
   noScoping?: boolean
-  disableScoping?: boolean
   scopingLabel?: string
 }
 
@@ -25,17 +24,11 @@ export class CustomHeader extends _HeaderComp {
     if (params.noScoping) return
 
     if (!this.root) throw new Error("root not found")
-    const { field } = params.column.getColDef()
-    if (!field) throw new Error("field required to render scoping")
 
     this.root.render(
       <ColumnScoping
         label={params.scopingLabel ?? "allow any"}
         isWildcarded={params.isWildcarded}
-        disabled={params.disableScoping}
-        onChange={(isWildcarded) =>
-          params.context.onWildcardToggle(field, isWildcarded)
-        }
       />
     )
   }
