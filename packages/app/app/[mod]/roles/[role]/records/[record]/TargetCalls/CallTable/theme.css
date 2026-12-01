@@ -1,6 +1,5 @@
 .ag-root {
   --ag-range-selection-border-color: transparent;
-  --ag-cell-editing-border: 1px solid white;
 
   background-color: transparent;
   --ag-background-color: transparent;
@@ -81,22 +80,9 @@
 .agx-label-column {
   font-family: var(--ag-header-font-family);
 }
-input.ag-input-field-input {
-  font-family: var(--ag-header-font-family);
-  font-size: var(--ag-data-font-size);
-  padding: 0 6px;
-  border: none;
-  transition: none;
-}
-
 .ag-cell {
   line-height: 24px;
 }
-.ag-text-field-input-wrapper,
-.ag-cell-edit-wrapper {
-  min-height: 24px;
-}
-
 /** adjust header cell rendering for adding the scoping toggle at the bottom */
 :where(.ag-header-cell:not(.ag-header-cell-auto-height))
   .ag-header-cell-comp-wrapper {
@@ -116,13 +102,5 @@ input.ag-input-field-input {
   overflow: visible; /** allow the scoping toggle in narrow indices columns to overflow into the next column */
 }
 .agx-header-array-indices {
-  z-index: 2; /* ensure that the indices column is above the following columns so that its scoping toggle is clickable */
-}
-
-.agx-deleted-row .ag-cell {
-  opacity: 0.5;
-  text-decoration: line-through;
-}
-.agx-deleted-row .ag-cell.agx-actions-column {
-  opacity: 1;
+  z-index: 2; /* ensure that the indices column is above the following columns so that its scoping toggle is visible */
 }

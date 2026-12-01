@@ -6,8 +6,15 @@ const nextConfig = {
       fullUrl: true,
     },
   },
-  experimental: {
-    taint: true,
+  async redirects() {
+    return [
+      // Recordings are read-only: old edit links lead to the plain view page
+      {
+        source: "/:mod/roles/:role/records/:record/auth/:token",
+        destination: "/:mod/roles/:role/records/:record",
+        permanent: false,
+      },
+    ]
   },
   async headers() {
     return [
@@ -27,16 +34,6 @@ const nextConfig = {
       // Posting permissions shall be possible from third party apps
       {
         source: "/api/permissions",
-        headers: [{ key: "Access-Control-Allow-Origin", value: "*" }],
-      },
-
-      // Recording calls shall be possible from third party apps
-      {
-        source: "/api/records",
-        headers: [{ key: "Access-Control-Allow-Origin", value: "*" }],
-      },
-      {
-        source: "/api/records/:record/calls",
         headers: [{ key: "Access-Control-Allow-Origin", value: "*" }],
       },
     ]

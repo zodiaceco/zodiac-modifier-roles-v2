@@ -7,7 +7,6 @@ import classes from "./page.module.css"
 import Flex from "@/ui/Flex"
 import TargetCalls from "./TargetCalls"
 import { groupBy } from "@/utils/groupBy"
-import { isAuthorized } from "./auth"
 import Apply from "./Apply"
 
 export default async function RecordPage(props: {
@@ -28,8 +27,6 @@ export default async function RecordPage(props: {
     a[0] < b[0] ? -1 : 1
   )
 
-  const authorized = await isAuthorized(record.authToken)
-
   return (
     <Layout head={<PageBreadcrumbs {...params} mod={mod} />}>
       <main className={classes.main}>
@@ -41,8 +38,6 @@ export default async function RecordPage(props: {
               calls={calls}
               wildcards={record.wildcards}
               chainId={mod.chainId}
-              recordId={record.id}
-              isAuthorized={authorized}
             />
           ))}
 

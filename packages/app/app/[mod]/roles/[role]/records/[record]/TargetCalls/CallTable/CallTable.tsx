@@ -10,55 +10,32 @@ import {
 import cn from "classnames"
 import { invariant } from "@epic-web/invariant"
 import { AbiFunction, AbiParameter, decodeFunctionData } from "viem"
-import { Operation } from "@/app/api/records/types"
+import { Call, Operation } from "@/app/api/records/types"
 import { arrayElementType } from "@/utils/abi"
 import {
-  ActionsCellRenderer,
-  EditableCellRenderer,
   NestedIndicesRenderer,
   NestedValuesRenderer,
   RecordedCellRenderer,
 } from "./cellRenderers"
 import classes from "./style.module.css"
 import { theme } from "./theme"
-import { Row, StructRowValue, CallState } from "./types"
+import { Row, StructRowValue } from "./types"
 import { distributeArrayElements, totalSpan } from "./distributeArrayElements"
 import { CustomHeader } from "./customHeader"
 import { mapAbiInputs } from "../../abi"
 
 ModuleRegistry.registerModules([AllCommunityModule])
 
-/**
- * @param columnPath - A dot-separated path to the ABI parameter that was toggled.
- * @param isWildcarded - Whether the parameter is wildcarded or scoped to the recorded values (`true` means that any parameter value is allowed)
- */
-type WildcardToggleHandler = (paramPath: string, isWildcarded: boolean) => void
-
-export interface CallActionHandlers {
-  onWildcardToggle: WildcardToggleHandler
-  onLabelEdit: (callId: string, newLabel: string) => void
-  onDelete: (callId: string) => void
-  onRestore: (callId: string) => void
-}
-
 type Props = {
   abi: AbiFunction
-  calls: CallState[]
+  calls: Call[]
   wildcards: { [paramPath: string]: boolean | undefined }
-} & CallActionHandlers
+}
 
 const HEADER_HEIGHT = 32
 const LINE_HEIGHT = 25
 
-const CallTable: React.FC<Props> = ({
-  calls,
-  wildcards,
-  abi,
-  onLabelEdit,
-  onWildcardToggle,
-  onDelete,
-  onRestore,
-}) => {
+const CallTable: React.FC<Props> = ({ calls, wildcards, abi }) => {
   const rows = rowData(calls, abi)
 
   const cols = [
@@ -70,21 +47,6 @@ const CallTable: React.FC<Props> = ({
     ...metadataColumns,
   ]
   const totalSpan = rows.reduce((sum, row) => sum + row.span, 0)
-
-  const handleWildcardToggle: WildcardToggleHandler = (
-    paramPath,
-    isWildcarded
-  ) => {
-    onWildcardToggle(cleanPath(abi.inputs, paramPath), isWildcarded)
-  }
-
-  const handleDelete = (callIndex: number) => {
-    onDelete(calls[callIndex].id)
-  }
-
-  const handleRestore = (callIndex: number) => {
-    onRestore(calls[callIndex].id)
-  }
 
   return (
     <div
@@ -106,22 +68,7 @@ const CallTable: React.FC<Props> = ({
           invariant(data, "row groups not supported")
           return data.span * LINE_HEIGHT
         }}
-        getRowClass={(params) =>
-          params.data?.deleted ? "agx-deleted-row" : ""
-        }
         theme={theme}
-        readOnlyEdit // don't let ag-grid handle cell edits in its own internal state
-        onCellEditRequest={(event) => {
-          if (event.rowIndex === null) {
-            throw new Error("Expected to receive row index")
-          }
-          onLabelEdit(calls[event.rowIndex].id, event.newValue)
-        }}
-        context={{
-          onDelete: handleDelete,
-          onRestore: handleRestore,
-          onWildcardToggle: handleWildcardToggle,
-        }}
       />
     </div>
   )
@@ -244,7 +191,7 @@ const inputColumnDefs = (
   )
 }
 
-const defaultColumnDefs = (calls: CallState[]): ColDef<Row>[] => {
+const defaultColumnDefs = (calls: Call[]): ColDef<Row>[] => {
   const includesDelegateCalls = calls.some(
     (call) => call.operation === Operation.DelegateCall
   )
@@ -272,7 +219,6 @@ const defaultColumnDefs = (calls: CallState[]): ColDef<Row>[] => {
     headerComponent: CustomHeader,
     headerComponentParams: {
       isWildcarded: true,
-      disableScoping: true,
       scopingLabel: "allow send",
     },
   }
@@ -290,8 +236,6 @@ const metadataColumns: ColDef<Row>[] = [
     cellDataType: "text",
     field: "metadata.label",
     cellClass: "agx-label-column",
-    cellRenderer: EditableCellRenderer,
-    editable: ({ data }) => !data?.deleted,
     suppressMovable: true,
     headerComponent: CustomHeader,
     headerComponentParams: {
@@ -313,19 +257,9 @@ const metadataColumns: ColDef<Row>[] = [
       noScoping: true,
     },
   },
-  {
-    headerName: "",
-    cellDataType: "text",
-    field: "metadata",
-    width: 120,
-    suppressMovable: true,
-    resizable: false,
-    cellClass: "agx-actions-column",
-    cellRenderer: ActionsCellRenderer,
-  },
 ]
 
-const rowData = (calls: CallState[], abi: AbiFunction): Row[] => {
+const rowData = (calls: Call[], abi: AbiFunction): Row[] => {
   const decodedCalls = calls.map((call) => {
     // viem returns args as undefined for functions without args even though the types indicate something else 😤
     const { args = [] } = decodeFunctionData({ abi: [abi], data: call.data })
@@ -343,7 +277,6 @@ const rowData = (calls: CallState[], abi: AbiFunction): Row[] => {
       inputs,
       metadata: call.metadata,
       span: totalSpan(inputs),
-      deleted: call.deleted,
     }
   })
 
@@ -359,38 +292,4 @@ const maxColNesting = (
     }
     return max
   }, 1)
-}
-
-/** turns the column path into a ABI parameter path, ironing out some small discrepancies that stem from array handling */
-function cleanPath(params: readonly AbiParameter[], path: string): string {
-  invariant(path.startsWith("inputs."), "unexpected path")
-  const parts = path.split(".")
-
-  // skip over the first part (inputs.)
-  for (let i = 1; i < parts.length; i++) {
-    const part = parts[i]
-
-    const current = params.find((p) => p.name === part)
-    if (!current) {
-      throw new Error(`Invalid path: ${path}. Parameter ${part} not found`)
-    }
-    // If we hit an array, validate remaining path is ".indices"
-    if (arrayElementType(current) !== undefined) {
-      const remainingPath = parts.slice(i + 1).join(".")
-      if (remainingPath !== "indices") {
-        throw new Error(
-          `Invalid path: ${path}. Array can only be followed by ".indices"`
-        )
-      }
-      return parts.slice(1, i + 1).join(".")
-    }
-
-    if ("components" in current && Array.isArray(current.components)) {
-      params = current.components
-    } else {
-      invariant(i === parts.length - 1, "unexpected path")
-    }
-  }
-
-  return parts.slice(1).join(".")
 }

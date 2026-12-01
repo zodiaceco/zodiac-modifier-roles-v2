@@ -6,7 +6,8 @@ export enum Operation {
   DelegateCall = 1,
 }
 
-export const zCallInput = z.object({
+export const zCall = z.object({
+  id: z.string(),
   to: zAddress,
   value: z.string(),
   data: zHex,
@@ -18,10 +19,6 @@ export const zCallInput = z.object({
       recordedWith: z.string().optional(),
     })
     .default({}),
-})
-
-export const zCall = zCallInput.extend({
-  id: z.string(),
 })
 export type Call = z.infer<typeof zCall>
 
@@ -39,7 +36,6 @@ export type Wildcards = z.infer<typeof zWildcards>
 
 export const zRecord = z.object({
   id: z.string(),
-  authToken: z.string(), // providing this token will allow the user to edit the record
   calls: z.record(z.string(), zCall), // store calls under their IDs
   wildcards: zWildcards, // allows wildcarding fields in the calls
   createdAt: z.string().datetime(),
