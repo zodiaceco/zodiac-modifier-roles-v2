@@ -72,6 +72,15 @@ The contracts have been developed with [Solidity 0.8.21](https://github.com/ethe
 | MultiSendUnwrapper      | Transaction unwrapper for Safe's MultiSend                                      | `0xB4Cd4bb764C089f20DA18700CE8bc5e49F369efD` |
 | AvatarIsOwnerOfERC721   | Custom condition useful for permissioned interaction with Uniswap NFT positions | `0x91B1bd7BCC5E623d5CE76b0152253499a9C819d1` |
 
+#### Deprecated contracts
+
+The following contracts are deprecated and no longer safe to use. Do not deploy Roles mods from them or register them as transaction unwrappers. If you already use one, move to the current contracts listed above.
+
+| Contract                | Version | Address                                      |
+| ----------------------- | ------- | -------------------------------------------- |
+| Roles                   | 2.1.0   | `0x9646fDAD06d3e24444381f44362a3B0eB343D337` |
+| MorphoBundler3Unwrapper | 2.1.0   | `0x7533922A155DC6b4Cc0ae4E74D70a73bc86dD3E8` |
+
 ### Development environment setup
 
 1. For each package where a `.env.sample` file is present, copy the content of the file into a `.env` file at the same location and populate it with your keys, etc.
