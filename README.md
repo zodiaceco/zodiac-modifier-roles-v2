@@ -71,7 +71,6 @@ The contracts have been developed with [Solidity 0.8.21](https://github.com/ethe
 | Packer                  | Library contract for optimized condition storage                                | `0x869718c939652084bc491fbc5ce0d3c1d5b309f0` |
 | MultiSendUnwrapper      | Transaction unwrapper for Safe's MultiSend                                      | `0xB4Cd4bb764C089f20DA18700CE8bc5e49F369efD` |
 | AvatarIsOwnerOfERC721   | Custom condition useful for permissioned interaction with Uniswap NFT positions | `0x91B1bd7BCC5E623d5CE76b0152253499a9C819d1` |
-| MorphoBundler3Unwrapper | Transaction unwrapper for Morpho's Bundler3                                     | `0x7533922A155DC6b4Cc0ae4E74D70a73bc86dD3E8` |
 
 ### Development environment setup
 

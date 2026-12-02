@@ -43,12 +43,6 @@ export async function buildMastercopyDeployments(
     contractName: "MultiSendUnwrapper",
     contract: "contracts/adapters/MultiSendUnwrapper.sol:MultiSendUnwrapper",
   });
-  const morphoBundler3Unwrapper = await readArtifact({
-    hre,
-    contractName: "MorphoBundler3Unwrapper",
-    contract:
-      "contracts/periphery/MorphoBundler3Unwrapper.sol:MorphoBundler3Unwrapper",
-  });
 
   const libraries = {
     Integrity: integrity.address,
@@ -68,14 +62,7 @@ export async function buildMastercopyDeployments(
     libraries,
   });
 
-  return [
-    integrity,
-    packer,
-    avatarIsOwnerOfERC721,
-    multiSendUnwrapper,
-    morphoBundler3Unwrapper,
-    roles,
-  ];
+  return [integrity, packer, avatarIsOwnerOfERC721, multiSendUnwrapper, roles];
 }
 
 async function readArtifact({

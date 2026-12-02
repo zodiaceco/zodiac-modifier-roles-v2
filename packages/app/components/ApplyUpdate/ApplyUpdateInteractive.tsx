@@ -139,7 +139,6 @@ const ApplyUpdateInteractive: React.FC<Props> = ({
           onClose={() => setModalOpen(false)}
           onAppend={handleAppend}
           address={address}
-          chainId={chainId}
         />
         <WalletProvider>{applyElement}</WalletProvider>
       </Flex>

@@ -2,14 +2,11 @@
 import { useState } from "react"
 import * as Headless from "@headlessui/react"
 import { Interface } from "ethers"
-import { rolesAbi, ChainId } from "zodiac-roles-sdk"
+import { rolesAbi } from "zodiac-roles-sdk"
 import Flex from "@/ui/Flex"
 import Button from "@/ui/Button"
 import { parseCalls } from "./parseCalls"
 import {
-  MORPHO_BUNDLER3,
-  MORPHO_BUNDLER_ADAPTER,
-  MORPHO_BUNDLER_SELECTOR,
   MULTISEND_141,
   MULTISEND_CALLONLY_141,
   MULTISEND_SELECTOR,
@@ -24,7 +21,6 @@ interface Props {
   onClose: () => void
   onAppend: (calls: Call[]) => void
   address: `0x${string}`
-  chainId: ChainId
 }
 
 const rolesInterface = new Interface(rolesAbi)
@@ -46,20 +42,6 @@ function encodeSetUnwrapper(
     },
     null,
     2
-  )
-}
-
-function encodeMorphoBundlerUnwrapper(
-  rolesModifier: `0x${string}`,
-  chainId: ChainId
-): string | null {
-  const bundler = MORPHO_BUNDLER3[chainId]
-  if (!bundler) return null
-  return encodeSetUnwrapper(
-    rolesModifier,
-    bundler,
-    MORPHO_BUNDLER_SELECTOR,
-    MORPHO_BUNDLER_ADAPTER
   )
 }
 
@@ -85,7 +67,6 @@ const AppendCallsModal: React.FC<Props> = ({
   onClose,
   onAppend,
   address,
-  chainId,
 }) => {
   const [value, setValue] = useState("")
   const [errorMessage, setErrorMessage] = useState("")
@@ -125,7 +106,6 @@ const AppendCallsModal: React.FC<Props> = ({
     onClose()
   }
 
-  const morphoPreset = encodeMorphoBundlerUnwrapper(address, chainId)
   const multiSendPreset = encodeMultiSendUnwrapper(address)
   const isValid = value.trim() !== "" && errorMessage === ""
 
@@ -148,14 +128,6 @@ const AppendCallsModal: React.FC<Props> = ({
                 >
                   Enable MultiSendUnwrapper
                 </Button>
-                {morphoPreset && (
-                  <Button
-                    className={classes.presetButton}
-                    onClick={() => handleChange(morphoPreset)}
-                  >
-                    Enable MorphoBundlerUnwrapper
-                  </Button>
-                )}
               </Flex>
               <textarea
                 className={classes.textarea}
