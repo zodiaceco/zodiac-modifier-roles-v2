@@ -41,7 +41,7 @@ export async function buildMastercopyDeployments(
   const multiSendUnwrapper = await readArtifact({
     hre,
     contractName: "MultiSendUnwrapper",
-    contract: "contracts/adapters/MultiSendUnwrapper.sol:MultiSendUnwrapper",
+    contract: "contracts/periphery/MultiSendUnwrapper.sol:MultiSendUnwrapper",
   });
 
   const libraries = {
