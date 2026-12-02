@@ -74,12 +74,12 @@ The contracts have been developed with [Solidity 0.8.21](https://github.com/ethe
 
 #### Deprecated contracts
 
-The following contracts are deprecated and no longer safe to use. Do not deploy Roles mods from them or register them as transaction unwrappers. If you already use one, move to the current contracts listed above.
+The following contracts are deprecated and no longer safe to use. Do not deploy Roles mods from them or register them as transaction unwrappers. If you already use one, follow the steps in its security notice.
 
-| Contract                | Version | Address                                      |
-| ----------------------- | ------- | -------------------------------------------- |
-| Roles                   | 2.1.0   | `0x9646fDAD06d3e24444381f44362a3B0eB343D337` |
-| MorphoBundler3Unwrapper | 2.1.0   | `0x7533922A155DC6b4Cc0ae4E74D70a73bc86dD3E8` |
+| Contract                | Version | Address                                      | Security notice                                                     |
+| ----------------------- | ------- | -------------------------------------------- | ------------------------------------------------------------------- |
+| Roles                   | 2.1.0   | `0x9646fDAD06d3e24444381f44362a3B0eB343D337` | [ERC-1271 authorization bypass](SECURITY_NOTICES.md#roles-2-1-0)    |
+| MorphoBundler3Unwrapper | 2.1.0   | `0x7533922A155DC6b4Cc0ae4E74D70a73bc86dD3E8` | [Nested call bypass](SECURITY_NOTICES.md#morpho-bundler3-unwrapper) |
 
 ### Development environment setup
 
