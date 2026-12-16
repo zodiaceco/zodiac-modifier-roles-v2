@@ -26,6 +26,17 @@ yarn dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+## Indexer
+
+The app reads Roles state from the Zodiac indexer gateway at `https://indexer.zodiac.eco/subgraph`, authenticated with the deployment's Vercel OIDC token. Local builds have no such token, so in development they can query the staging gateway instead. Add to `.env.development.local`:
+
+```bash
+SUBGRAPH_URL=https://zodiac-indexer-staging.fly.dev/subgraph
+SUBGRAPH_API_KEY=<staging key from Proton Pass: pass://Dev/Indexer/staging-key>
+```
+
+Both variables are ignored outside development.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
